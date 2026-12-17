@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 — 2026-12-17
+
+The native client's link comes from whoever serves the portal.
 
 ### Added
 
@@ -9,6 +11,9 @@
   `qdwc://connect?broker=…`, a server reached directly `qdwc://connect?server=…`: the portal
   no longer needs to know which serves it. `native_client: true` is still understood when
   `native_url` is absent, with the broker's link as before.
+
+Needs qemu-dbus-webrtc 0.9.0 or later for the signalling. A broker that sends `native_client`
+keeps its button as in 0.2.0.
 
 ## 0.2.0 — 2026-12-17
 
