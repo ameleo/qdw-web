@@ -69,6 +69,21 @@ body {
   color: #a4d5d0;
 }
 
+.portal-account {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  min-width: 0;
+}
+
+.portal-user {
+  overflow: hidden;
+  color: #d6efeb;
+  font-size: .9rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .portal-logout {
   color: #edf8f7;
 }
@@ -394,6 +409,28 @@ body {
   display: flex;
   align-items: center;
   gap: .65rem;
+}
+
+.portal-login {
+  max-width: 28rem;
+  margin: clamp(1.5rem, 6vh, 4rem) auto 0;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid var(--portal-line);
+  border-radius: .75rem;
+  background: white;
+}
+
+.portal-login h1 {
+  margin: 0 0 1.25rem;
+  color: var(--portal-ink);
+  font-family: "Red Hat Display", "Red Hat Text", system-ui, sans-serif;
+  font-size: 1.6rem;
+  font-weight: 720;
+}
+
+.portal-login .pf-v6-c-button.pf-m-primary {
+  --pf-v6-c-button--m-primary--BackgroundColor: var(--portal-accent);
+  --pf-v6-c-button--m-primary--hover--BackgroundColor: #095b60;
 }
 
 @media (max-width: 46rem) {

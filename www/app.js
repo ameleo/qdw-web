@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
-"use strict";
+import { language } from "./ui.js";
+
 const video = document.getElementById("video");
 const $ = (id) => document.getElementById(id);
 
@@ -230,10 +231,8 @@ const WORDS = {
     },
   },
 };
-const lang = (navigator.languages || [navigator.language]).map((l) => l.slice(0, 2).toLowerCase())
-  .find((l) => l in WORDS) || "en";
+const lang = language(WORDS);
 const T = WORDS[lang];
-document.documentElement.lang = lang;
 // A number with `digits` decimals, written as the language writes it.
 const num = (v, digits = 1) => v.toLocaleString(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 

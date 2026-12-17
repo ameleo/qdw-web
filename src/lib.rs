@@ -163,6 +163,18 @@ mod tests {
             [
                 ("index.html", vec!["app.css".into(), "app.js".into()]),
                 (
+                    "login.html",
+                    vec![
+                        "login.js".into(),
+                        style("base"),
+                        style("button"),
+                        style("form-control"),
+                        style("form"),
+                        style("helper-text"),
+                        "portal.css".into(),
+                    ]
+                ),
+                (
                     "portal.html",
                     vec![
                         style("base"),
@@ -176,6 +188,31 @@ mod tests {
             ]
         );
         assert!(file("../index.html").is_none());
+    }
+
+    /// Every module a script imports (`from "./…"`) is one of the files, beside it.
+    #[test]
+    fn every_module_a_script_imports() {
+        let mut imported = Vec::new();
+        for (script, js) in texts(".js") {
+            for part in js.split(" from \"").skip(1) {
+                let target = &part[..part.find('"').unwrap()];
+                let name = target
+                    .strip_prefix("./")
+                    .unwrap_or_else(|| panic!("{script}: {target}"));
+                assert!(file(name).is_some(), "{script}: {target}");
+                imported.push((script, name));
+            }
+        }
+        assert_eq!(
+            imported,
+            [
+                ("app.js", "ui.js"),
+                ("login.js", "ui.js"),
+                ("portal.js", "ui.js"),
+            ],
+            "the pages' modules"
+        );
     }
 
     /// Every `url()` of a style sheet is one of the files, but those of PatternFly's base that
@@ -254,6 +291,9 @@ mod tests {
             ("portal.html", "text/html; charset=utf-8"),
             ("portal.js", "text/javascript; charset=utf-8"),
             ("portal.css", "text/css; charset=utf-8"),
+            ("login.html", "text/html; charset=utf-8"),
+            ("login.js", "text/javascript; charset=utf-8"),
+            ("ui.js", "text/javascript; charset=utf-8"),
             (
                 "patternfly/assets/fonts/RedHatText/RedHatTextVF.woff2",
                 "font/woff2",
