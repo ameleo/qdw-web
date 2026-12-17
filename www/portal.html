@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remote desktops</title>
+<link rel="stylesheet" href="patternfly/base.css">
+<link rel="stylesheet" href="patternfly/button.css">
+<link rel="stylesheet" href="patternfly/text-input-group.css">
+<link rel="stylesheet" href="patternfly/spinner.css">
+<link rel="stylesheet" href="portal.css">
+</head>
+<body>
+<div class="portal-shell">
+  <header class="portal-header">
+    <a class="portal-brand" href="/portal/">
+      <span class="portal-brand-mark" data-icon="cube"></span>
+      <span>qdw</span>
+    </a>
+    <button id="logout" type="button" class="pf-v6-c-button pf-m-secondary portal-logout" hidden>
+      <span class="pf-v6-c-button__icon pf-m-start" data-icon="sign-out-alt"></span>
+      <span class="pf-v6-c-button__text" data-text="logout"></span>
+    </button>
+  </header>
+
+  <div id="layout" class="portal-layout portal-layout-simple">
+    <nav id="nav" class="portal-nav" data-label="resources" hidden>
+      <button id="nav-desktops" type="button">
+        <span data-icon="desktop"></span><span data-text="desktops"></span><span id="count-desktops" class="portal-nav-count"></span>
+      </button>
+      <button id="nav-favorites" type="button">
+        <span data-icon="star"></span><span data-text="favorites"></span><span id="count-favorites" class="portal-nav-count"></span>
+      </button>
+    </nav>
+
+    <main class="portal-main">
+      <div class="portal-title">
+        <h1 id="heading"></h1>
+        <button id="refresh" type="button" class="pf-v6-c-button pf-m-secondary" hidden>
+          <span class="pf-v6-c-button__icon pf-m-start" data-icon="sync-alt"></span>
+          <span id="refresh-text" class="pf-v6-c-button__text"></span>
+        </button>
+      </div>
+
+      <div id="loading" class="portal-loading" role="status">
+        <svg class="pf-v6-c-spinner pf-m-md" viewBox="0 0 100 100" aria-hidden="true"><circle class="pf-v6-c-spinner__path" cx="50" cy="50" r="45" fill="none"></circle></svg>
+        <span data-text="loading"></span>
+      </div>
+
+      <section id="state" class="portal-state" hidden></section>
+
+      <p id="interrupted" role="status" data-text="interrupted" hidden></p>
+
+      <div id="toolbar" class="portal-toolbar" hidden>
+        <div class="pf-v6-c-text-input-group">
+          <div class="pf-v6-c-text-input-group__main pf-m-icon">
+            <span class="pf-v6-c-text-input-group__text">
+              <span class="pf-v6-c-text-input-group__icon" data-icon="search"></span>
+              <input id="search" type="text" class="pf-v6-c-text-input-group__text-input" data-label="search" data-placeholder="search">
+            </span>
+          </div>
+          <div id="search-utilities" class="pf-v6-c-text-input-group__utilities" hidden>
+            <button id="search-clear" type="button" class="pf-v6-c-button pf-m-plain" data-label="clearSearch">
+              <span class="pf-v6-c-button__icon" data-icon="times"></span>
+            </button>
+          </div>
+        </div>
+        <label><input id="available" type="checkbox"> <span data-text="availableOnly"></span></label>
+      </div>
+
+      <ul id="desktops" class="portal-desktops" hidden></ul>
+    </main>
+  </div>
+</div>
+<script src="portal.js"></script>
+</body>
+</html>
