@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 
-//! The console page: the server serves it to its viewers, and a connection broker built on
-//! qemu-dbus-webrtc serves this same page, from the version it depends on, rather than one a host
-//! sends it.
+//! The console page of qemu-dbus-webrtc: the server serves it to its viewers, and a connection
+//! broker serves this same page, from the version it depends on, rather than one a host sends it.
+//! This crate and the Go package of the same repository embed the same files.
 //!
 //! The page is static files, served next to each other under the VM's path (`/vm/<uuid>/`),
 //! with no inline script or style: its Content Security Policy, `POLICY`, is the same whatever
@@ -39,10 +39,8 @@ pub const FILES: [File; 3] = [
 
 /// The page's Content Security Policy: its own script and style only, the guest pointer's
 /// images as data URLs, connections to its own origin only (the signalling WebSocket), and no
-/// framing.
-pub const POLICY: &str = "default-src 'none'; script-src 'self'; style-src 'self'; \
-     img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; \
-     frame-ancestors 'none'";
+/// framing. The same text as the Go package's `Policy`, both from `policy.txt`.
+pub const POLICY: &str = include_str!("../policy.txt");
 
 /// A file of the page by its path: "" is its HTML.
 pub fn file(path: &str) -> Option<&'static File> {
@@ -181,6 +179,13 @@ mod tests {
         ] {
             assert!(!same_site(off), "{off:?}");
         }
+    }
+
+    /// A header's value: one line, no edge spaces (policy.txt must end without a newline).
+    #[test]
+    fn the_policy_is_one_line() {
+        assert!(!POLICY.contains(['\n', '\r']));
+        assert_eq!(POLICY, POLICY.trim());
     }
 
     /// Scripts and styles from the page's own origin only: no hash, nonce or 'unsafe-…' source.
