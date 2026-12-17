@@ -23,7 +23,7 @@ version it depends on.
 Rust (the qemu-dbus-webrtc server):
 
 ```toml
-qdw-web = { git = "https://github.com/ameleo/qdw-web", tag = "v0.1.0" }
+qdw-web = { git = "https://github.com/ameleo/qdw-web", tag = "v0.2.0" }
 ```
 
 ```rust
@@ -34,7 +34,7 @@ let file = qdw_web::file(path)?;   // "" is index.html
 Go (a connection broker):
 
 ```sh
-go get github.com/ameleo/qdw-web@v0.1.0
+go get github.com/ameleo/qdw-web@v0.2.0
 ```
 
 ```go
