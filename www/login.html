@@ -1,0 +1,70 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in</title>
+<link rel="stylesheet" href="patternfly/base.css">
+<link rel="stylesheet" href="patternfly/button.css">
+<link rel="stylesheet" href="patternfly/form.css">
+<link rel="stylesheet" href="patternfly/form-control.css">
+<link rel="stylesheet" href="patternfly/helper-text.css">
+<link rel="stylesheet" href="portal.css">
+</head>
+<body>
+<div class="portal-shell">
+  <header class="portal-header">
+    <a class="portal-brand" href="/portal/">
+      <span class="portal-brand-mark" data-icon="cube"></span>
+      <span>qdw</span>
+    </a>
+  </header>
+
+  <main class="portal-main portal-login">
+    <h1 data-text="title"></h1>
+    <form id="form" class="pf-v6-c-form">
+      <div class="pf-v6-c-form__group">
+        <div class="pf-v6-c-form__group-label">
+          <label class="pf-v6-c-form__label" for="user"><span class="pf-v6-c-form__label-text" data-text="user"></span></label>
+        </div>
+        <div class="pf-v6-c-form__group-control">
+          <span class="pf-v6-c-form-control">
+            <input id="user" name="user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="error">
+          </span>
+        </div>
+      </div>
+      <div class="pf-v6-c-form__group">
+        <div class="pf-v6-c-form__group-label">
+          <label class="pf-v6-c-form__label" for="password"><span class="pf-v6-c-form__label-text" data-text="password"></span></label>
+        </div>
+        <div class="pf-v6-c-form__group-control">
+          <span class="pf-v6-c-form-control">
+            <input id="password" name="password" type="password" autocomplete="current-password" required aria-describedby="error">
+          </span>
+        </div>
+      </div>
+      <div class="pf-v6-c-form__helper-text" role="alert">
+        <div id="error" class="pf-v6-c-helper-text" hidden>
+          <div class="pf-v6-c-helper-text__item pf-m-error">
+            <span class="pf-v6-c-helper-text__item-icon" data-icon="exclamation-circle"></span>
+            <span id="error-text" class="pf-v6-c-helper-text__item-text"></span>
+          </div>
+        </div>
+      </div>
+      <div class="pf-v6-c-form__group pf-m-action">
+        <div class="pf-v6-c-form__group-control">
+          <div class="pf-v6-c-form__actions">
+            <button id="submit" type="submit" class="pf-v6-c-button pf-m-primary">
+              <span class="pf-v6-c-button__icon pf-m-start" data-icon="sign-in-alt"></span>
+              <span id="submit-text" class="pf-v6-c-button__text"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </main>
+</div>
+<script type="module" src="login.js"></script>
+</body>
+</html>

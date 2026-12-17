@@ -18,10 +18,13 @@
       <span class="portal-brand-mark" data-icon="cube"></span>
       <span>qdw</span>
     </a>
-    <button id="logout" type="button" class="pf-v6-c-button pf-m-secondary portal-logout" hidden>
-      <span class="pf-v6-c-button__icon pf-m-start" data-icon="sign-out-alt"></span>
-      <span class="pf-v6-c-button__text" data-text="logout"></span>
-    </button>
+    <div class="portal-account">
+      <span id="user" class="portal-user" hidden></span>
+      <button id="logout" type="button" class="pf-v6-c-button pf-m-secondary portal-logout" hidden>
+        <span class="pf-v6-c-button__icon pf-m-start" data-icon="sign-out-alt"></span>
+        <span class="pf-v6-c-button__text" data-text="logout"></span>
+      </button>
+    </div>
   </header>
 
   <div id="layout" class="portal-layout portal-layout-simple">
@@ -73,6 +76,6 @@
     </main>
   </div>
 </div>
-<script src="portal.js"></script>
+<script type="module" src="portal.js"></script>
 </body>
 </html>
