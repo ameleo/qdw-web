@@ -195,11 +195,9 @@ function card(desktop) {
     open.rel = "noopener noreferrer";
     open.dataset.focus = `open:${desktop.id}`;
     action.append(open);
-    if (desktop.native_client) {
-      const native = button({
-        text: T.native, variant: "secondary", label: T.openInNative(name),
-        href: `qdwc://connect?broker=${encodeURIComponent(location.origin)}&vm=${encodeURIComponent(desktop.id)}`,
-      });
+    const link = nativeLink(desktop);
+    if (link) {
+      const native = button({ text: T.native, variant: "secondary", label: T.openInNative(name), href: link });
       native.dataset.focus = `native:${desktop.id}`;
       action.append(native);
     }
@@ -209,6 +207,19 @@ function card(desktop) {
 
   item.append(visual, info, action);
   return item;
+}
+
+// The native client's link to `desktop`, if it may open it: the one whoever serves the portal
+// gives (`native_url`), a qdwc: link only; or, from a broker that only says the client may
+// (`native_client`, before 0.3.0), the broker's own link.
+function nativeLink(desktop) {
+  if (typeof desktop.native_url === "string") {
+    return /^qdwc:\/\//i.test(desktop.native_url) ? desktop.native_url : null;
+  }
+  if (desktop.native_client === true) {
+    return `qdwc://connect?broker=${encodeURIComponent(location.origin)}&vm=${encodeURIComponent(desktop.id)}`;
+  }
+  return null;
 }
 
 // The message in place of the list: sign-in, errors and empty lists.

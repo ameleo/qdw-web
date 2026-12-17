@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **`native_url`**: each desktop may give the link that opens it in the native client, which the
+  portal's "Native app" button follows, a `qdwc:` link only. A broker gives
+  `qdwc://connect?broker=…`, a server reached directly `qdwc://connect?server=…`: the portal
+  no longer needs to know which serves it. `native_client: true` is still understood when
+  `native_url` is absent, with the broker's link as before.
+
 ## 0.2.0 — 2026-12-17
 
 The desktop portal and the sign-in page of a server reached directly, beside the console.
