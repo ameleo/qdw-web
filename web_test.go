@@ -3,36 +3,57 @@
 package qdwweb
 
 import (
+	"io/fs"
 	"os"
-	"regexp"
+	"path"
 	"strings"
 	"testing"
 )
 
-// The Go package serves the files the Rust crate serves, in its order, with its media types.
-func TestSameFilesAsTheCrate(t *testing.T) {
-	source, err := os.ReadFile("src/lib.rs")
+// Every file of www/ on disk, but names starting with "." or "_" (the rule of //go:embed and
+// of the crate's build.rs), index.html first, then by path, each with its media type.
+func TestTheFiles(t *testing.T) {
+	var want []string
+	err := fs.WalkDir(os.DirFS("www"), ".", func(name string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		base := path.Base(name)
+		if name != "." && (strings.HasPrefix(base, ".") || strings.HasPrefix(base, "_")) {
+			if entry.IsDir() {
+				return fs.SkipDir
+			}
+			return nil
+		}
+		if !entry.IsDir() {
+			want = append(want, name)
+		}
+		return nil
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	entry := regexp.MustCompile(`path: "([^"]+)",\s*content_type: "([^"]+)",\s*content: include_str!\("\.\./([^"]+)"\)`)
-	var crate []File
-	for _, m := range entry.FindAllStringSubmatch(string(source), -1) {
-		if m[1] != m[3] {
-			t.Fatalf("the crate serves %s as %s", m[3], m[1])
-		}
-		crate = append(crate, File{Path: m[1], ContentType: m[2]})
-	}
 	got := Files()
-	if len(crate) == 0 || len(got) != len(crate) {
-		t.Fatalf("%d files here, %d in the crate", len(got), len(crate))
+	if len(got) != len(want) || got[0].Path != "index.html" {
+		t.Fatalf("%d files, %d in www/, the first %s", len(got), len(want), got[0].Path)
 	}
-	for i, f := range got {
-		if f.Path != crate[i].Path || f.ContentType != crate[i].ContentType {
-			t.Errorf("file %d: %s %s here, %s %s in the crate", i, f.Path, f.ContentType, crate[i].Path, crate[i].ContentType)
+	for i := 2; i < len(got); i++ {
+		if got[i-1].Path >= got[i].Path {
+			t.Errorf("%s before %s", got[i-1].Path, got[i].Path)
 		}
-		if f.Content == "" {
-			t.Errorf("%s is empty", f.Path)
+	}
+	for _, name := range want {
+		if f, ok := Lookup(name); !ok || f.ContentType == "" || f.Content == "" {
+			t.Errorf("www/%s: %v, %v", name, f.ContentType, ok)
+		}
+	}
+	for name, mediaType := range map[string]string{
+		"index.html": "text/html; charset=utf-8",
+		"app.js":     "text/javascript; charset=utf-8",
+		"app.css":    "text/css; charset=utf-8",
+	} {
+		if f, _ := Lookup(name); f.ContentType != mediaType {
+			t.Errorf("%s: %q", name, f.ContentType)
 		}
 	}
 }
@@ -45,7 +66,7 @@ func TestLookup(t *testing.T) {
 	if f, ok := Lookup("app.js"); !ok || f.ContentType != "text/javascript; charset=utf-8" {
 		t.Fatalf("app.js: %v, %v", f, ok)
 	}
-	for _, path := range []string{"policy.txt", "web.go", "/index.html", "../index.html"} {
+	for _, path := range []string{"policy.txt", "types.txt", "www/app.js", "web.go", "/index.html", "../index.html"} {
 		if _, ok := Lookup(path); ok {
 			t.Errorf("%q is served", path)
 		}

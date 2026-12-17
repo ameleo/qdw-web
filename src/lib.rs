@@ -4,38 +4,23 @@
 //! broker serves this same page, from the version it depends on, rather than one a host sends it.
 //! This crate and the Go package of the same repository embed the same files.
 //!
-//! The page is static files, served next to each other under the VM's path (`/vm/<uuid>/`),
-//! with no inline script or style: its Content Security Policy, `POLICY`, is the same whatever
-//! the version.
+//! The page is the static files of `www/`, served next to each other under the VM's path
+//! (`/vm/<uuid>/`), with no inline script or style: its Content Security Policy, `POLICY`, is the
+//! same whatever the version.
 
 /// A file of the page.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct File {
     /// Relative to the VM's page, without a leading "/": "index.html".
     pub path: &'static str,
-    /// Its media type, with its charset.
+    /// Its media type, with its charset for text.
     pub content_type: &'static str,
-    pub content: &'static str,
+    pub content: &'static [u8],
 }
 
-/// The page's files, its HTML first.
-pub const FILES: [File; 3] = [
-    File {
-        path: "index.html",
-        content_type: "text/html; charset=utf-8",
-        content: include_str!("../index.html"),
-    },
-    File {
-        path: "app.js",
-        content_type: "text/javascript; charset=utf-8",
-        content: include_str!("../app.js"),
-    },
-    File {
-        path: "app.css",
-        content_type: "text/css; charset=utf-8",
-        content: include_str!("../app.css"),
-    },
-];
+/// The page's files: those of `www/` (but names starting with "." or "_"), `index.html` first,
+/// then by path. The Go package serves the same, in the same order.
+pub static FILES: &[File] = include!(concat!(env!("OUT_DIR"), "/files.rs"));
 
 /// The page's Content Security Policy: its own script and style only, the guest pointer's
 /// images as data URLs, connections to its own origin only (the signalling WebSocket), and no
@@ -108,7 +93,7 @@ mod tests {
     /// handler or style attributes, wherever they are written.
     #[test]
     fn no_inline_script_or_style() {
-        let html = file("").unwrap().content;
+        let html = std::str::from_utf8(file("").unwrap().content).unwrap();
         let elements = tags(html);
         assert!(elements.iter().all(|(name, _)| name != "style"));
         for (name, attributes) in &elements {
@@ -138,7 +123,7 @@ mod tests {
     /// of the same site, a path from its root, never another origin.
     #[test]
     fn every_file_the_html_names() {
-        let html = file("index.html").unwrap().content;
+        let html = std::str::from_utf8(file("index.html").unwrap().content).unwrap();
         let mut named = Vec::new();
         for (name, attributes) in tags(html) {
             for (attribute, value) in attributes {
@@ -179,6 +164,24 @@ mod tests {
         ] {
             assert!(!same_site(off), "{off:?}");
         }
+    }
+
+    /// The HTML first, then the others by path, each once; the page's three files among them,
+    /// each with its media type.
+    #[test]
+    fn the_files() {
+        assert_eq!(FILES[0].path, "index.html");
+        assert!(FILES[1..].windows(2).all(|w| w[0].path < w[1].path));
+        for (path, content_type) in [
+            ("index.html", "text/html; charset=utf-8"),
+            ("app.js", "text/javascript; charset=utf-8"),
+            ("app.css", "text/css; charset=utf-8"),
+        ] {
+            let file = file(path).unwrap();
+            assert_eq!(file.content_type, content_type);
+            assert!(!file.content.is_empty());
+        }
+        assert!(file("types.txt").is_none() && file("www/app.js").is_none());
     }
 
     /// A header's value: one line, no edge spaces (policy.txt must end without a newline).

@@ -1,0 +1,9 @@
+# The media type of each extension a served file may have, for the Rust crate (build.rs) and
+# the Go package alike: a file of www/ with another extension fails the build and the tests.
+css text/css; charset=utf-8
+html text/html; charset=utf-8
+js text/javascript; charset=utf-8
+json application/json
+svg image/svg+xml
+webmanifest application/manifest+json
+woff2 font/woff2
