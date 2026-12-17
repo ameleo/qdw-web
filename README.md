@@ -70,10 +70,13 @@ only in a release that says so in [CHANGELOG.md](CHANGELOG.md).
 | `POST /auth/login` | a server reached directly only: `{"user": "…", "password": "…"}` as `application/json`; `204` and the session's cookie when they are right, `401` when they are not or the user must wait (the same answer, which tells nothing more) |
 | `POST /auth/logout` | ends the session: `204`, or a redirection; the page then loads `/portal/` again |
 
-A desktop is `{"id": "…", "name": "…", "ready": true, "power": "running", "native_client": true}`:
+A desktop is `{"id": "…", "name": "…", "ready": true, "power": "running", "native_url": "qdwc://…"}`:
 `ready` when it can be opened now, `power` one of `running`, `stopped`, `paused`, `starting`,
-`stopping` or `unknown` (missing is `unknown`), and `native_client` when the native client may
-open it too, by `qdwc://connect?broker=<origin>&vm=<id>`.
+`stopping` or `unknown` (missing is `unknown`), and `native_url`, when the native client may open
+it too, the link that opens it there: `qdwc://connect?broker=<origin>&vm=<id>` from a broker,
+`qdwc://connect?server=<origin>&vm=<id>` from a server reached directly. The portal shows a
+`qdwc:` link only. `native_client: true`, which said the same before 0.3.0 with the broker's link
+left to the portal, is still understood when `native_url` is absent.
 
 The session is a cookie the pages never read: `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/`
 (a `__Host-` name fits). The pages send their requests from their own origin and never cross
