@@ -8,4 +8,4 @@ license = "MPL-2.0"
 repository = "https://github.com/ameleo/qdw-web"
 publish = false
 # The page's files are the crate's: a git dependency on this repository builds it as it is.
-include = ["src/**", "index.html", "app.js", "app.css", "policy.txt", "LICENSE"]
+include = ["build.rs", "src/**", "www/**", "types.txt", "policy.txt", "LICENSE"]

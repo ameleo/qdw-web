@@ -4,6 +4,13 @@
 
 ### Changed
 
+- **The served files are those of `www/`**, listed at build time by both packages: every file
+  there, in subdirectories too, but names starting with "." or "_", `index.html` first, then by
+  path; each one's media type comes from its extension in `types.txt`, and an unknown extension
+  fails the build. The page can now have fonts and images.
+- **The Rust crate's file contents are bytes** (`content: &'static [u8]`), and `FILES` is a slice
+  (`&'static [File]`): a breaking change for the server. The Go package keeps `Content` as a
+  string, which holds any bytes.
 - **The signalling follows the page's scheme**: WSS from an HTTPS page, as before, and WS from a
   page served in HTTP, so that a broker developed on this machine no longer rewrites `app.js`.
 

@@ -6,8 +6,9 @@ The browser console of [qemu-dbus-webrtc](https://github.com/ameleo/qemu-dbus-we
 user opens to see and use a VM, served by the qemu-dbus-webrtc server itself (direct access) or by
 a connection broker.
 
-The page is static files (`index.html`, `app.js`, `app.css`), with no build step and no
-dependency. It runs its own script and style only, under a fixed Content Security Policy
+The page is the static files of `www/` (`index.html`, `app.js`, `app.css`), with no build step
+and no dependency. Every file there is served, but names starting with "." or "_"; its media type
+comes from its extension in `types.txt`. It runs its own script and style only, under a fixed Content Security Policy
 (`policy.txt`) that whoever serves it sends with every file.
 
 ## Use
@@ -23,7 +24,7 @@ qdw-web = { git = "https://github.com/ameleo/qdw-web", tag = "v0.1.0" }
 
 ```rust
 let file = qdw_web::file(path)?;   // "" is index.html
-// serve file.content as file.content_type, with qdw_web::POLICY as Content-Security-Policy
+// serve file.content (bytes) as file.content_type, with qdw_web::POLICY as Content-Security-Policy
 ```
 
 Go (a connection broker):
