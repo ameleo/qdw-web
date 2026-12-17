@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
-// What the portal's pages share: their language, PatternFly's icons and buttons.
+// What the pages share: their language for all three, PatternFly's icons and buttons for the
+// portal and the sign-in page.
 
 // The browser's language when the pages have it, English otherwise.
 export function language(words) {

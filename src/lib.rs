@@ -206,7 +206,11 @@ mod tests {
         }
         assert_eq!(
             imported,
-            [("login.js", "ui.js"), ("portal.js", "ui.js")],
+            [
+                ("app.js", "ui.js"),
+                ("login.js", "ui.js"),
+                ("portal.js", "ui.js"),
+            ],
             "the pages' modules"
         );
     }

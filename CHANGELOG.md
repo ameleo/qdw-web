@@ -21,6 +21,9 @@
 
 ### Changed
 
+- **The console is a module that imports `ui.js`**, as the portal and the sign-in page do: the
+  three pages pick their language by one rule. Whoever serves the console serves `ui.js` beside
+  `app.js`.
 - **The policy allows the page's own fonts** (`font-src 'self'`).
 - **The served files are those of `www/`**, listed at build time by both packages: every file
   there, in subdirectories too, but names starting with "." or "_", `index.html` first, then by
