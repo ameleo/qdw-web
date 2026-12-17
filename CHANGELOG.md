@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — 2026-12-17
+
+The desktop portal and the sign-in page of a server reached directly, beside the console.
 
 ### Added
 
@@ -34,6 +36,9 @@
   string, which holds any bytes.
 - **The signalling follows the page's scheme**: WSS from an HTTPS page, as before, and WS from a
   page served in HTTP, so that a broker developed on this machine no longer rewrites `app.js`.
+
+Needs qemu-dbus-webrtc 0.9.0 or later for the signalling. A server or a broker that serves the
+pages itself serves `ui.js` too, and the portal's routes (README).
 
 ## 0.1.0 — 2026-12-17
 
