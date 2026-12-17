@@ -576,7 +576,9 @@ const session = {
     if (this.phase !== "retrying") this.phase = "connecting";
     card.show({ title: this.phase === "retrying" ? T.reconnecting : T.connecting, text: T.connectingTo });
     newPeer();
-    const socket = new WebSocket(`wss://${location.host}${location.pathname.replace(/\/?$/, "/")}signal`);
+    // The signalling in the page's own scheme: WSS from an HTTPS page, as every server and broker
+    // serves it; WS only from a page itself in HTTP (a broker developed on this machine).
+    const socket = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}${location.pathname.replace(/\/?$/, "/")}signal`);
     ws = socket;
     socket.binaryType = "arraybuffer";
     socket.onopen = () => {
