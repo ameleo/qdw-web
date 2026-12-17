@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — unreleased
+## 0.1.0 — 2026-12-17
 
 The console page of qemu-dbus-webrtc 0.9.0, moved from its `crates/web` with its history, as a
 repository of its own that the server and a connection broker both depend on.
