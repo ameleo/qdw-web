@@ -89,29 +89,47 @@ mod tests {
         tags
     }
 
+    /// The text of every file with the given extension, with its path.
+    fn texts(extension: &str) -> Vec<(&'static str, &'static str)> {
+        let texts: Vec<_> = FILES
+            .iter()
+            .filter(|f| f.path.ends_with(extension))
+            .map(|f| (f.path, std::str::from_utf8(f.content).unwrap()))
+            .collect();
+        assert!(!texts.is_empty(), "no {extension} file");
+        texts
+    }
+
     /// Inline script or style would need the policy to name them: none is allowed, nor event
-    /// handler or style attributes, wherever they are written.
+    /// handler or style attributes, wherever they are written, in any page.
     #[test]
     fn no_inline_script_or_style() {
-        let html = std::str::from_utf8(file("").unwrap().content).unwrap();
-        let elements = tags(html);
-        assert!(elements.iter().all(|(name, _)| name != "style"));
-        for (name, attributes) in &elements {
-            for (attribute, _) in attributes {
-                assert!(
-                    attribute != "style" && !attribute.starts_with("on"),
-                    "<{name} {attribute}=…>"
-                );
+        for (page, html) in texts(".html") {
+            let elements = tags(html);
+            assert!(elements.iter().all(|(name, _)| name != "style"), "{page}");
+            for (name, attributes) in &elements {
+                for (attribute, _) in attributes {
+                    assert!(
+                        attribute != "style" && !attribute.starts_with("on"),
+                        "{page}: <{name} {attribute}=…>"
+                    );
+                }
             }
-        }
-        // Each script is a file: its element is empty.
-        let mut rest = html;
-        while let Some(start) = rest.find("<script") {
-            let element = &rest[start..];
-            let open = element.find('>').unwrap() + 1;
-            assert!(element[open..].starts_with("</script>"), "an inline script");
-            assert!(element[..open].contains(" src="), "a script without src");
-            rest = &element[open..];
+            // Each script is a file: its element is empty.
+            let mut rest = html;
+            while let Some(start) = rest.find("<script") {
+                let element = &rest[start..];
+                let open = element.find('>').unwrap() + 1;
+                assert!(
+                    element[open..].starts_with("</script>"),
+                    "{page}: an inline script"
+                );
+                assert!(
+                    element[..open].contains(" src="),
+                    "{page}: a script without src"
+                );
+                rest = &element[open..];
+            }
         }
         // The parser sees through any whitespace.
         let sample = tags("<div\n  onclick=\"x()\"\tstyle='a'>");
@@ -119,25 +137,82 @@ mod tests {
         assert_eq!(sample[0].1[1], ("style".into(), "a".into()));
     }
 
-    /// Every file the HTML refers to is one of the page's; a link (`<a href>`) leads to a page
-    /// of the same site, a path from its root, never another origin.
+    /// Every file a page refers to is one of the files; a link (`<a href>`) leads to a page of
+    /// the same site, a path from its root, never another origin.
     #[test]
     fn every_file_the_html_names() {
-        let html = std::str::from_utf8(file("index.html").unwrap().content).unwrap();
-        let mut named = Vec::new();
-        for (name, attributes) in tags(html) {
-            for (attribute, value) in attributes {
-                if name == "a" && attribute == "href" {
-                    assert!(same_site(&value), "a link out of the site: {value}");
-                } else if attribute == "src" || attribute == "href" {
-                    assert!(file(&value).is_some(), "{value}");
-                    named.push(value);
+        let mut pages = Vec::new();
+        for (page, html) in texts(".html") {
+            let mut named = Vec::new();
+            for (name, attributes) in tags(html) {
+                for (attribute, value) in attributes {
+                    if name == "a" && attribute == "href" {
+                        assert!(same_site(&value), "{page}: a link out of the site: {value}");
+                    } else if attribute == "src" || attribute == "href" {
+                        assert!(file(&value).is_some(), "{page}: {value}");
+                        named.push(value);
+                    }
+                }
+            }
+            named.sort();
+            pages.push((page, named));
+        }
+        let style = |name: &str| format!("patternfly/{name}.css");
+        assert_eq!(
+            pages,
+            [
+                ("index.html", vec!["app.css".into(), "app.js".into()]),
+                (
+                    "portal.html",
+                    vec![
+                        style("base"),
+                        style("button"),
+                        style("spinner"),
+                        style("text-input-group"),
+                        "portal.css".into(),
+                        "portal.js".into(),
+                    ]
+                ),
+            ]
+        );
+        assert!(file("../index.html").is_none());
+    }
+
+    /// Every `url()` of a style sheet is one of the files, but those of PatternFly's base that
+    /// no rule the pages use reaches: its icon font and the backgrounds of its page component,
+    /// left out.
+    #[test]
+    fn every_file_the_styles_name() {
+        const LEFT_OUT: [&str; 5] = [
+            "patternfly/assets/pficon/pf-v6-pficon.woff2",
+            "patternfly/assets/images/Felt-Bkg-Generic-Dark.svg",
+            "patternfly/assets/images/Felt-Bkg-Generic-Light.svg",
+            "patternfly/assets/images/PF-Bkg-Generic-Dark.svg",
+            "patternfly/assets/images/PF-Bkg-Generic-Light.svg",
+        ];
+        let mut fonts = 0;
+        for (sheet, css) in texts(".css") {
+            let directory = sheet.rsplit_once('/').map_or("", |(d, _)| d);
+            for part in css.split("url(").skip(1) {
+                let target = part[..part.find(')').unwrap()].trim_matches(['"', '\'', ' ']);
+                if target.starts_with("data:") {
+                    continue;
+                }
+                let relative = target.strip_prefix("./").unwrap_or(target);
+                assert!(!relative.contains(".."), "{sheet}: {target}");
+                let path = match directory {
+                    "" => relative.to_owned(),
+                    d => format!("{d}/{relative}"),
+                };
+                if LEFT_OUT.contains(&path.as_str()) {
+                    assert!(file(&path).is_none(), "{path} is shipped now");
+                } else {
+                    assert!(file(&path).is_some(), "{sheet}: {target}");
+                    fonts += usize::from(path.ends_with(".woff2"));
                 }
             }
         }
-        named.sort();
-        assert_eq!(named, ["app.css", "app.js"]);
-        assert!(file("../index.html").is_none());
+        assert_eq!(fonts, 6, "the Red Hat fonts");
     }
 
     /// Whether a link leads to a page of the same site: a path from its root, as browsers read
@@ -166,8 +241,8 @@ mod tests {
         }
     }
 
-    /// The HTML first, then the others by path, each once; the page's three files among them,
-    /// each with its media type.
+    /// The console's HTML first, then the others by path, each once; the pages' files among
+    /// them, each with its media type.
     #[test]
     fn the_files() {
         assert_eq!(FILES[0].path, "index.html");
@@ -176,6 +251,13 @@ mod tests {
             ("index.html", "text/html; charset=utf-8"),
             ("app.js", "text/javascript; charset=utf-8"),
             ("app.css", "text/css; charset=utf-8"),
+            ("portal.html", "text/html; charset=utf-8"),
+            ("portal.js", "text/javascript; charset=utf-8"),
+            ("portal.css", "text/css; charset=utf-8"),
+            (
+                "patternfly/assets/fonts/RedHatText/RedHatTextVF.woff2",
+                "font/woff2",
+            ),
         ] {
             let file = file(path).unwrap();
             assert_eq!(file.content_type, content_type);
@@ -205,6 +287,7 @@ mod tests {
         assert_eq!(directive("default-src"), ["'none'"]);
         assert_eq!(directive("script-src"), ["'self'"]);
         assert_eq!(directive("style-src"), ["'self'"]);
+        assert_eq!(directive("font-src"), ["'self'"]);
         assert_eq!(directive("frame-ancestors"), ["'none'"]);
     }
 }

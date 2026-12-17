@@ -2,7 +2,19 @@
 
 ## Unreleased
 
+### Added
+
+- **The desktop portal** (`portal.html`, `portal.js`, `portal.css`): the desktops the signed-in
+  user may open, their state kept live over a WebSocket, with search, an "available only" filter
+  and favorites for the browser tab; in English and French. It is the broker's portal, written
+  without a framework on PatternFly's own markup and style, so that the server reached directly
+  and a broker serve the same page; the routes it calls are in the README.
+- **PatternFly 6.7.0 and the Red Hat fonts** under `www/patternfly/`, with their licenses and
+  that of the Font Awesome icons in `licenses/`.
+
 ### Changed
+
+- **The policy allows the page's own fonts** (`font-src 'self'`).
 
 - **The served files are those of `www/`**, listed at build time by both packages: every file
   there, in subdirectories too, but names starting with "." or "_", `index.html` first, then by
